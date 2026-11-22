@@ -7,6 +7,8 @@ writes an explained valuation report for real estate agents.
 **Key design choice:** the ML model calculates the price, and the LLM only reads
 the listing and explains the result. LLMs are unreliable with precise numbers.
 
+**Documentation:** [Technical documentation (PDF)](docs/Technical_Documentation.pdf) · [Business case (PDF)](docs/Business_Case.pdf)
+
 ## How it works
 
 | Step | File | What it does | Technique |
