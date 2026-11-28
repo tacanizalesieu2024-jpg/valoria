@@ -676,11 +676,15 @@ def A_run_analysis(force_keywords: bool=False) -> bool:
                 st.write('⚠ Photo analysis failed, continuing without it')
         A__stage('vision', ss.c_photo['record'])
         loc_key = (ss.f_address.strip(), ss.f_hood)
-        if loc_key not in ss.geo_cache:
-            if loc_key[0]:
-                st.write('Locating the address…')
-            ss.geo_cache[loc_key] = E_locate(*loc_key)
-        location = ss.geo_cache[loc_key]
+        saved_loc = ss.get('saved_loc')
+        if saved_loc and not loc_key[0] and saved_loc['text'] == ss.f_text and ss.f_hood in saved_loc['hoods']:
+            location = saved_loc['loc']  # saved team listing, neighbourhood left as loaded: use its exact location
+        else:
+            if loc_key not in ss.geo_cache:
+                if loc_key[0]:
+                    st.write('Locating the address…')
+                ss.geo_cache[loc_key] = E_locate(*loc_key)
+            location = ss.geo_cache[loc_key]
         akey = A_analysis_key(force_keywords)
         if not ss.analysis or ss.analysis['fp'] != akey:
             feats, prov = E_merge_inputs(ss.c_extract['features'], S_overrides(), ss.c_photo['photo'], ss.f_asking)
@@ -822,6 +826,8 @@ def DET__use_saved(label: str) -> None:
     ss.uploader_n += 1
     if d['coords']:
         ss.geo_cache[d['address'].strip(), ss.f_hood] = {'lat': d['coords'][0], 'lon': d['coords'][1], 'label': d['neighbourhood'] or ss.f_hood, 'source': 'saved location (approximate, from the team)', 'warning': None}
+        ss.saved_loc = {'text': d['text'], 'loc': ss.geo_cache[d['address'].strip(), ss.f_hood],
+                        'hoods': {ss.f_hood, d['neighbourhood']}}  # pick another neighbourhood and its centre is used instead
     ss.flash = ('ok', f'Loaded: {label}' + (f" with {len(d['photos'])} photo(s)." if d['photos'] else '.'))
 
 def DET_render() -> None:
