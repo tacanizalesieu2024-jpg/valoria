@@ -73,7 +73,7 @@ def fill_missing(features: dict, k: int = 15) -> dict:
 
 def find_comparables(features: dict, k: int = 5) -> pd.DataFrame:
     """Similarity search over our dataset: the k flats closest in location, size, bedrooms,
-    lift, exterior/interior and condition. (A nearest-neighbour search, not an LLM/RAG step.)"""
+    lift, exterior/interior and condition. (The retrieval step of our RAG: these flats are given to Gemini as context for the report.)"""
     comps = _neighbours(features, k).copy()
     comps["price"] = comps["price"] * MARKET_ADJUSTMENT
     comps["price_per_m2"] = comps["price"] / comps["area_m2"]
